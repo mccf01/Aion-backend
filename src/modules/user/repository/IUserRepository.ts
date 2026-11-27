@@ -1,4 +1,4 @@
-import type { Usuario, NivelPermissao, StatusUsuarioCriado } from '@prisma/client';
+import type { Usuario, NivelPermissao, StatusUsuario } from '@prisma/client';
 
 export interface ICreateUsuarioDTO {
     nome: string;
@@ -11,13 +11,13 @@ export interface ICreateUsuarioDTO {
 export interface IUpdateUsuarioDTO {
     nome?: string;
     perfil?: NivelPermissao;
-    status?: StatusUsuarioCriado;
+    status?: StatusUsuario;
 };
 
 export interface IFindAllUsuarioDTO {
     nome?: string;
     perfil?: NivelPermissao;
-    status?: StatusUsuarioCriado;
+    status?: StatusUsuario;
     take?: number,
     skip?: number,
 };
