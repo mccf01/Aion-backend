@@ -1,6 +1,6 @@
 import { AuthenticateUserService } from '@/modules/auth/services/AuthenticateUserService';
 import { IUsuarioRepository } from '@/modules/user/repository/IUserRepository';
-import { StatusUsuarioCriado, NivelPermissao } from '@prisma/enums';
+import { StatusUsuario, NivelPermissao } from '@prisma/enums';
 import { jest } from '@jest/globals';
 import bcrypt from 'bcryptjs';
 
@@ -31,15 +31,17 @@ describe('AuthenticateUserService', () => {
         email: "emailvalido@gmail.com",
         senha: hashSenha,
         perfil: NivelPermissao.PUBLICADOR,
-        status: StatusUsuarioCriado.ATIVO,
-        criadoPor: null,
+        status: StatusUsuario.ATIVO,
+        createdById: null,
         createdAt: new Date(),
         updatedAt: new Date(),
+        deletedById: null,
+        deletedAt: null,
         };
 
         usuarioMockInativo= {
             ...usuarioMockValido,
-            status: StatusUsuarioCriado.INATIVO,
+            status: StatusUsuario.INATIVO,
         }
 
         usuarioMockSemSenha = {

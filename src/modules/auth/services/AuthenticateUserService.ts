@@ -1,5 +1,5 @@
 import { IUsuarioRepository } from "@/modules/user/repository/IUserRepository";
-import { StatusUsuarioCriado } from "@prisma/enums";
+import { StatusUsuario } from "@prisma/enums";
 import bcrypt from "bcryptjs";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import "dotenv/config";
@@ -25,7 +25,7 @@ export class AuthenticateUserService {
             throw new Error("E-mail ou senha incorretos");
         }
 
-        if (usuario.status !== StatusUsuarioCriado.ATIVO) {
+        if (usuario.status !== StatusUsuario.ATIVO) {
             throw new Error("E-mail ou senha incorretos");
         }
 

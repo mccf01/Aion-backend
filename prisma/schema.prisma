@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-	provider = "postgresql"
+  provider = "postgresql"
 }
 
 enum NivelPermissao {
@@ -14,129 +14,114 @@ enum NivelPermissao {
   ROOT
 }
 
-enum StatusUsuarioCriado {
+enum StatusUsuario {
   INATIVO
   PENDENTE
   ATIVO
 }
 
-enum DiaSemana {
-  DOMINGO
-  SEGUNDA
-  TERCA
-  QUARTA
-  QUINTA
-  SEXTA
-  SABADO
+enum DisponibilidadeStatus {
+  DISPONIVEL
+  OCUPADO
 }
 
-enum AgendamentoStatus {
-  PENDENTE
-  CONFIRMADO
-  CANCELADO
-}
-
-enum AcompanhanteStatus {
+enum ConviteStatus {
   PENDENTE
   ACEITO
   REJEITADO
 }
 
 model Usuario {
-  id                String                   @id @default(uuid())
-  nome              String
-  email             String                   @unique
-  senha             String?
-  perfil            NivelPermissao           @default(PUBLICADOR)
-  status            StatusUsuarioCriado      @default(PENDENTE)
+  id     String         @id @default(uuid())
+  nome   String
+  email  String         @unique
+  senha  String?
+  perfil NivelPermissao @default(PUBLICADOR)
+  status StatusUsuario  @default(PENDENTE)
 
-  criadoPor         String?
-  criador           Usuario?                 @relation("CriacaoUsuarios", fields: [criadoPor], references: [id])
-  usuariosCriados   Usuario[]                @relation("CriacaoUsuarios")
+  agendamentosResponsavel  Agendamento[] @relation("AgendamentoResponsavel")
+  agendamentosParticipante Agendamento[] @relation("AgendamentoParticipantes")
 
-  locaisCriados     Local[]                  @relation("CriadorLocal")
-  pontosCriados     Ponto[]                  @relation("CriadorPonto")
-  horariosCriados   HorariosDisponiveis[]    @relation("CriadorHorario")
+  convitesRecebidos Convite[]
 
-  agendamentos      Agendamentos[]           @relation("PublicadorAgendamento")
-  convitesRecebidos AcompanhanteAgendamento[] @relation("AcompanhanteConvite")
+  createdById     String?
+  createdBy       Usuario?  @relation("UsuarioCriador", fields: [createdById], references: [id], onDelete: Restrict)
+  usuariosCriados Usuario[] @relation("UsuarioCriador")
 
-  createdAt         DateTime                 @default(now())
-  updatedAt         DateTime                 @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  deletedAt         DateTime?
+  deletedById       String?
+  deletedBy         Usuario?  @relation("UsuarioDeletador", fields: [deletedById], references: [id], onDelete: Restrict)
+  usuariosDeletados Usuario[] @relation("UsuarioDeletador")
 }
 
 model Local {
-  id         String   @id @default(uuid())
-  nome       String
-  descricao  String?
-  pontos     Ponto[]
+  id   String @id @default(uuid())
+  nome String
 
-  criadoPor  String
-  criador    Usuario  @relation("CriadorLocal", fields: [criadoPor], references: [id])
-
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  pontos Ponto[]
 }
 
 model Ponto {
-  id         String                @id @default(uuid())
-  nome       String
-  descricao  String?
-  horarios   HorariosDisponiveis[]
+  id   String @id @default(uuid())
+  nome String
 
-  localId    String
-  local      Local                 @relation(fields: [localId], references: [id])
+  localId String
+  local   Local  @relation(fields: [localId], references: [id])
 
-  criadoPor  String
-  criador    Usuario               @relation("CriadorPonto", fields: [criadoPor], references: [id])
-
-  createdAt  DateTime              @default(now())
-  updatedAt  DateTime              @updatedAt
+  escala Escala?
 }
 
-model HorariosDisponiveis {
-  id             String          @id @default(uuid())
-  pontoId        String
-  ponto          Ponto           @relation(fields: [pontoId], references: [id])
+model Escala {
+  id String @id @default(uuid())
 
-  recorrente     Boolean         @default(false)
-  dataEspecifica DateTime?
-  diaSemana      DiaSemana?
+  pontoId String @unique
+  ponto   Ponto  @relation(fields: [pontoId], references: [id])
 
-  horaInicio     String
-  horaFim        String
-
-  agendamentos   Agendamentos[]
-
-  criadoPor      String
-  criador        Usuario         @relation("CriadorHorario", fields: [criadoPor], references: [id])
-
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  disponibilidade Disponibilidade[]
 }
 
-model Agendamentos {
-  id            String                      @id @default(uuid())
-  publicadorId  String
-  publicador    Usuario                     @relation("PublicadorAgendamento", fields: [publicadorId], references: [id])
-  horarioId     String
-  horario       HorariosDisponiveis          @relation(fields: [horarioId], references: [id])
-  dataAgendada  DateTime
-  status        AgendamentoStatus           @default(PENDENTE)
-  acompanhantes AcompanhanteAgendamento[]   
-  createdAt     DateTime                    @default(now())
-  updatedAt     DateTime                    @updatedAt
+model Disponibilidade {
+  id     String                @id @default(uuid())
+  inicio DateTime
+  fim    DateTime
+  status DisponibilidadeStatus @default(DISPONIVEL)
+
+  escalaId String
+  escala   Escala @relation(fields: [escalaId], references: [id])
+
+  agendamento Agendamento?
 }
 
-model AcompanhanteAgendamento {
-  id            String              @id @default(uuid())
+model Agendamento {
+  id String @id @default(uuid())
+
+  disponibilidadeId String          @unique
+  disponibilidade   Disponibilidade @relation(fields: [disponibilidadeId], references: [id])
+
+  responsavelId String
+  responsavel   Usuario @relation("AgendamentoResponsavel", fields: [responsavelId], references: [id])
+
+  participantes Usuario[] @relation("AgendamentoParticipantes")
+
+  convites Convite[]
+}
+
+model Convite {
+  id String @id @default(uuid())
+
+  status ConviteStatus @default(PENDENTE)
+
+  usuarioId String
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
   agendamentoId String
-  agendamento   Agendamentos        @relation(fields: [agendamentoId], references: [id], onDelete: Cascade)
-  usuarioId     String
-  usuario       Usuario             @relation("AcompanhanteConvite", fields: [usuarioId], references: [id])
-  status        AcompanhanteStatus  @default(PENDENTE)
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt
+  agendamento   Agendamento @relation(fields: [agendamentoId], references: [id])
 
-  @@unique([agendamentoId, usuarioId])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([usuarioId, agendamentoId])
 }
