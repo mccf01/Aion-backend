@@ -5,7 +5,7 @@ export interface ICreateUsuarioDTO {
     email: string;
     senha?: string;
     perfil?: NivelPermissao;
-    criadoPor?: string;
+    createdById?: string;
 };
 
 export interface IUpdateUsuarioDTO {

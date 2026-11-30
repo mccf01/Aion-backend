@@ -25,7 +25,7 @@ export class PrismaUserRepository implements IUsuarioRepository {
                 email: data.email,
                 senha: data.senha,
                 perfil: data.perfil,
-                criadoPor: data.criadoPor,
+                createdById: data.createdById,
             },
         });
     };
