@@ -1,5 +1,6 @@
+import { AppError } from "@/shared/errors/AppError"
 import { AuthenticateUserService } from '@/modules/auth/services/AuthenticateUserService';
-import { IUsuarioRepository } from '@/modules/user/repository/IUserRepository';
+import type { IUsuarioRepository } from '@/modules/user/repository/IUserRepository';
 import { StatusUsuario, NivelPermissao } from '@prisma/enums';
 import { jest } from '@jest/globals';
 import bcrypt from 'bcryptjs';
@@ -65,7 +66,10 @@ describe('AuthenticateUserService', () => {
                 email: "usuarioinexistente@gmail.com",
                 senha: "senha123",
             })
-        ).rejects.toThrow("E-mail ou senha incorretos");
+        ).rejects.toMatchObject({
+			code: "INVALID_CREDENTIALS",
+			message: "E-mail ou senha incorretos.",
+		});
 
         expect(findByEmailMock).toHaveBeenCalledWith("usuarioinexistente@gmail.com");
     });
@@ -78,7 +82,10 @@ describe('AuthenticateUserService', () => {
                 email: usuarioMockValido.email,
                 senha: "senhaIncorreta",
             })
-        ).rejects.toThrow("E-mail ou senha incorretos");
+        ).rejects.toMatchObject({
+			code: "INVALID_CREDENTIALS",
+			message: "E-mail ou senha incorretos.",
+		});
 
         expect(findByEmailMock).toHaveBeenCalledWith(usuarioMockValido.email);
     });
@@ -91,7 +98,10 @@ describe('AuthenticateUserService', () => {
                 email: usuarioMockSemSenha.email,
                 senha: senha,
             })
-        ).rejects.toThrow("E-mail ou senha incorretos");
+        ).rejects.toMatchObject({
+			code: "INVALID_CREDENTIALS",
+			message: "E-mail ou senha incorretos.",
+		});
     });
 
     //CENÁRIOS INVÁLIDOS (Status do usuário)
@@ -104,7 +114,7 @@ describe('AuthenticateUserService', () => {
                 email: usuarioMockInativo.email,
                 senha: senha,
             })
-        ).rejects.toThrow("E-mail ou senha incorretos");
+        ).rejects.toThrow("E-mail ou senha incorretos.");
 
         expect(findByEmailMock).toHaveBeenCalledWith(usuarioMockInativo.email);
     });
@@ -123,7 +133,7 @@ describe('AuthenticateUserService', () => {
                     email: usuarioMockValido.email,
                     senha: senha,
                 })
-            ).rejects.toThrow("JWT_SECRET não definido");
+            ).rejects.toThrow("JWT_SECRET não definido.");
         } finally {
             if (jwtSecretOriginal !== undefined) {
                 process.env.JWT_SECRET = jwtSecretOriginal; // Restaura a variável de ambiente JWT_SECRET para o valor original após o teste
