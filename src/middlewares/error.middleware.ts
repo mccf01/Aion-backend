@@ -11,7 +11,7 @@ const statusCodeMap: Record<AppErrorCode, number> = {
 
 export function errorMiddleware(
     error: unknown,
-    req: Request,
+    _req: Request,
     res: Response,
     next: NextFunction,
 ): void {
