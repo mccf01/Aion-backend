@@ -1,4 +1,3 @@
-import { AppError } from "@/shared/errors/AppError"
 import { AuthenticateUserService } from '@/modules/auth/services/AuthenticateUserService';
 import type { IUsuarioRepository } from '@/modules/user/repository/IUserRepository';
 import { StatusUsuario, NivelPermissao } from '@prisma/enums';
