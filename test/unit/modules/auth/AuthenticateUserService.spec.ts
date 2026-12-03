@@ -1,3 +1,4 @@
+import { AppError } from "@/shared/errors/AppError"
 import { AuthenticateUserService } from '@/modules/auth/services/AuthenticateUserService';
 import type { IUsuarioRepository } from '@/modules/user/repository/IUserRepository';
 import { StatusUsuario, NivelPermissao } from '@prisma/enums';
@@ -65,7 +66,10 @@ describe('AuthenticateUserService', () => {
                 email: "usuarioinexistente@gmail.com",
                 senha: "senha123",
             })
-        ).rejects.toThrow("E-mail ou senha incorretos.");
+        ).rejects.toMatchObject({
+			code: "INVALID_CREDENTIALS",
+			message: "E-mail ou senha incorretos.",
+		});
 
         expect(findByEmailMock).toHaveBeenCalledWith("usuarioinexistente@gmail.com");
     });
@@ -78,7 +82,10 @@ describe('AuthenticateUserService', () => {
                 email: usuarioMockValido.email,
                 senha: "senhaIncorreta",
             })
-        ).rejects.toThrow("E-mail ou senha incorretos.");
+        ).rejects.toMatchObject({
+			code: "INVALID_CREDENTIALS",
+			message: "E-mail ou senha incorretos.",
+		});
 
         expect(findByEmailMock).toHaveBeenCalledWith(usuarioMockValido.email);
     });
@@ -91,7 +98,10 @@ describe('AuthenticateUserService', () => {
                 email: usuarioMockSemSenha.email,
                 senha: senha,
             })
-        ).rejects.toThrow("E-mail ou senha incorretos.");
+        ).rejects.toMatchObject({
+			code: "INVALID_CREDENTIALS",
+			message: "E-mail ou senha incorretos.",
+		});
     });
 
     //CENÁRIOS INVÁLIDOS (Status do usuário)
