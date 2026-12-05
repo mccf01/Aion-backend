@@ -1,0 +1,74 @@
+version: 3
+inheritance: false
+language: pt-BR
+reviews:
+  behavior:
+    profile: chill
+    auto_approvals:
+      enabled: false
+      min_blocking_severity: major
+      max_merge_risk: moderate
+      max_security_risk: high
+      allow_author_approval: false
+    code_guidelines:
+      enabled: true
+      filePatterns:
+        - files: docs/**/*.md
+          applyTo: "**"
+    status:
+      fail_on_error: true
+  output:
+    review_details: true
+    summary:
+      placement: walkthrough
+    chat:
+      allow_non_org_members: false
+  tools:
+    detekt:
+      enabled: false
+    tflint:
+      enabled: false
+    golangci-lint:
+      enabled: false
+    phpcs:
+      enabled: false
+    phpmd:
+      enabled: false
+    phpstan:
+      enabled: false
+    swiftlint:
+      enabled: false
+    flake8:
+      enabled: false
+    rubocop:
+      enabled: false
+    buf:
+      enabled: false
+    regal:
+      enabled: false
+    cppcheck:
+      enabled: false
+    vale:
+      enabled: false
+    circleci:
+      enabled: false
+    clippy:
+      enabled: false
+    trivy:
+      enabled: true
+    pylint:
+      enabled: false
+    luacheck:
+      enabled: false
+    brakeman:
+      enabled: false
+    checkmake:
+      enabled: false
+    blinter:
+      enabled: false
+    skillspector:
+      enabled: false
+    psscriptanalyzer:
+      enabled: false
+  auto_review:
+    enabled: false
