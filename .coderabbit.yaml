@@ -71,4 +71,4 @@ reviews:
     psscriptanalyzer:
       enabled: false
   auto_review:
-    enabled: false
+    enabled: true
