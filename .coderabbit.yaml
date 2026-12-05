@@ -72,3 +72,4 @@ reviews:
       enabled: false
   auto_review:
     enabled: true
+    pause_after_reviewed_commits: 3
