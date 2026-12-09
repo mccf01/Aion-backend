@@ -210,4 +210,6 @@ Este projeto possui um arquivo `AGENTS.md` contendo instruções específicas pa
 
 # Licença
 
-Projeto desenvolvido para fins educacionais e de portfólio.
+Este projeto está licenciado sob os termos da MIT License.
+
+Consulte o arquivo LICENSE na raiz do projeto para acessar o texto integral da licença.
