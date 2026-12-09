@@ -65,6 +65,8 @@ describe('AuthController', () => {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             path: "/",
+            maxAge: 1000 * 60 * 60 * 24 * 14,
+            sameSite: "none"
         });
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith({
