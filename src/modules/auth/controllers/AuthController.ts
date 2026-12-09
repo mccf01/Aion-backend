@@ -23,7 +23,8 @@ export class AuthController {
         res.cookie("aion_token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            path: "/"
+            path: "/",
+            maxAge: 1000 * 60 * 60 * 24 * 14,
         });
 
         res.status(200).json({
