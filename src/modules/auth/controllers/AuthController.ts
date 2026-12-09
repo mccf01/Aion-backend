@@ -19,6 +19,7 @@ export class AuthController {
                 email,
                 senha,
             });
+
         res.cookie("aion_token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",

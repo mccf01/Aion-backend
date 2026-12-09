@@ -73,4 +73,22 @@ describe('AuthController', () => {
 
     });
     
+    //CENÁRIOS INVÁLIDOS
+
+    it('Não deve retornar uma resposta quando o falhar', async() => {
+
+        const erro = new Error('e-mail ou senha inválidos.');
+
+        executeMock.mockRejectedValue(erro);
+
+        await expect(
+            authController.login(req, res)
+        ).rejects.toBe(erro);
+
+        expect(res.cookie).not.toHaveBeenCalled();
+        expect(res.status).not.toHaveBeenCalled();
+        expect(res.json).not.toHaveBeenCalled();
+        
+    });
+    
 });
