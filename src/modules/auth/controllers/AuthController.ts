@@ -25,6 +25,7 @@ export class AuthController {
             secure: process.env.NODE_ENV === "production",
             path: "/",
             maxAge: 1000 * 60 * 60 * 24 * 14,
+            sameSite: "none"
         });
 
         res.status(200).json({
