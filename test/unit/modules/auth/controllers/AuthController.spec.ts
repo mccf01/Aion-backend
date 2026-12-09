@@ -63,7 +63,7 @@ describe('AuthController', () => {
         });
         expect(res.cookie).toHaveBeenCalledWith("aion_token", token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
+            secure: true,
             path: "/",
             maxAge: 1000 * 60 * 60 * 24 * 14,
             sameSite: "none"
