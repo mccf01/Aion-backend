@@ -120,7 +120,7 @@ tests/
 
 README.md
 AGENTS.md
-docker-compose.yml
+docker-compose.yaml
 package.json
 ```
 
@@ -131,13 +131,13 @@ package.json
 ## 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/mccf01/CA-backend.git
+git clone https://github.com/mccf01/Aion-backend.git
 ```
 
 ## 2. Instalar dependências
 
 ```bash
-npm install
+npm ci
 ```
 
 ## 3. Iniciar os containers
@@ -145,6 +145,8 @@ npm install
 ```bash
 docker compose up -d
 ```
+
+<!-- Note que você irá precisar ter o .env configurado no seu repositório -->
 
 ## 4. Gerar o Prisma Client
 
