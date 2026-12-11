@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
-import type { Usuario } from '@prisma/client';
-import { ICreateUsuarioDTO, IUpdateUsuarioDTO, IFindAllUsuarioDTO, IUsuarioRepository } from './IUserRepository';
+import type { PrismaClient, Usuario } from "@prisma/client";
+import type { ICreateUsuarioDTO, IUpdateUsuarioDTO, IFindAllUsuarioDTO, IUsuarioRepository } from './IUserRepository';
 
 export class PrismaUserRepository implements IUsuarioRepository {
 
-    constructor(private prisma: PrismaClient) {}
+    constructor(private readonly prisma: PrismaClient) {}
     
     async findById(id: string): Promise<Usuario | null> {
         return this.prisma.usuario.findUnique({

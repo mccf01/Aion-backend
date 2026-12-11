@@ -2,12 +2,12 @@ services:
   # Servidor do Banco de Dados PostgreSQL
   postgres-db:
     image: postgres:15-alpine
-    container_name: carrinho-postgres
+    container_name: aion-postgres
     restart: always
     environment:
-      POSTGRES_USER: matheus
-      POSTGRES_PASSWORD: root123
-      POSTGRES_DB: projeto_carrinho
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER não definida}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD não definida}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB não definida}
     ports:
       - "5436:5432"
     volumes:
@@ -16,7 +16,7 @@ services:
   # Servidor de E-mail Fake (MailHog) para testes locais
   mailhog:
     image: mailhog/mailhog:latest
-    container_name: carrinho-mailhog
+    container_name: aion-mailhog
     restart: always
     ports:
       - "1025:1025" # Porta SMTP para o Node.js se conectar
