@@ -146,7 +146,7 @@ npm ci
 docker compose up -d
 ```
 
-<!-- Note que você irá precisar ter o .env configurado no seu repositório -->
+Note que você irá precisar ter o .env configurado no seu repositório. Além disto, o `DATABASE_URL` deverá coincidir com as credenciais do banco de dados
 
 ## 4. Gerar o Prisma Client
 
