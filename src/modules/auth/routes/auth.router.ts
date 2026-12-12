@@ -8,7 +8,7 @@ export function createAuthRouter(
 
     router.post(
         "/auth/login",
-        authController.login.bind(AuthController),
+        authController.login.bind(authController),
     );
 
     return router;
