@@ -68,6 +68,8 @@ Nunca acesse Prisma fora dos Repositories.
 
 Nunca implemente regras de negócio nos Controllers.
 
+A comunicação entre as camadas deve respeitar suas responsabilidades e seguir o sentido de dependência definido na arquitetura.
+
 ---
 
 # Controllers
@@ -152,6 +154,12 @@ Responsabilidades relacionadas à segurança:
 Regras de autorização que dependam do contexto da operação, como propriedade de recursos e prevenção de IDOR, devem ser verificadas nos Services.
 
 Evite Middlewares específicos para entidades.
+
+Middlewares podem ser funções diretamente importadas e aplicadas às rotas ou à aplicação.
+
+Quando necessário, uma função factory pode receber configurações e retornar um middleware configurado.
+
+Não criar classes ou instâncias para todos os middlewares sem uma necessidade concreta.
 
 ---
 
@@ -375,15 +383,115 @@ Cada módulo deve possuir estrutura semelhante.
 ```text
 module/
 
-controllers/
-services/
-repositories/
-routes/
-schemas/
-types/
+├── controllers/
+├── services/
+├── repositories/
+├── routes/
+├── schemas/
+├── types/
+└── index.ts
 ```
 
 Manter organização consistente entre todos os módulos.
+
+Os nomes das camadas e estruturas técnicas devem seguir a convenção em inglês.
+
+Os módulos que representam conceitos específicos do domínio podem utilizar nomes em português, conforme o padrão existente no projeto.
+
+## Composition Root dos módulos
+
+Cada módulo que possuir dependências entre suas camadas deve possuir um `index.ts` responsável por atuar como Composition Root.
+
+Esse arquivo é responsável por instanciar e conectar as implementações concretas do módulo.
+
+A composição deve seguir esta ordem:
+
+1. Instanciar o Repository concreto.
+2. Injetar o Repository no Service.
+3. Injetar o Service no Controller.
+4. Injetar o Controller no Router.
+5. Exportar o Router como entrada pública do módulo.
+
+Exemplo ilustrativo:
+
+```typescript
+const userRepository = new PrismaUserRepository(prisma);
+
+const authenticateUserService =
+    new AuthenticateUserService(userRepository);
+
+const authController =
+    new AuthController(authenticateUserService);
+
+export const authRouter =
+    createAuthRouter(authController);
+```
+
+Respeitar as interfaces e os contratos definidos pelas camadas.
+
+O `index.ts` não deve conter regras de negócio nem substituir as responsabilidades de Repositories, Services, Controllers ou Routes.
+
+Também não deve se transformar em um arquivo de reexportação indiscriminada de todas as implementações internas.
+
+Módulos sem dependências a compor não precisam receber um `index.ts` artificialmente.
+
+## Ciclo de vida das dependências
+
+As instâncias de Repository, Service e Controller devem ser criadas durante a inicialização da aplicação e reutilizadas durante as requisições.
+
+Não instanciar essas dependências novamente a cada requisição sem uma justificativa arquitetural específica.
+
+A composição deve permanecer explícita. Não introduzir containers de injeção de dependências ou abstrações adicionais sem necessidade concreta.
+
+## Registro dos Routers
+
+O `server.ts` é responsável por configurar a aplicação Express e registrar os Routers disponibilizados pelos módulos.
+
+Não transferir para o `server.ts` a responsabilidade de instanciar individualmente os Repositories, Services ou Controllers internos de cada módulo.
+
+O prefixo global da API deve ser registrado no `server.ts`.
+
+Exemplo:
+
+```typescript
+app.use("/api", authRouter);
+```
+
+Cada módulo deve definir seus próprios caminhos internos no Router.
+
+Exemplo:
+
+```typescript
+router.post("/auth/login", authController.login.bind(authController));
+```
+
+Nesse exemplo, o endpoint final será:
+
+```text
+POST /api/auth/login
+```
+
+Ao criar novos endpoints, preferir convenções RESTful para representar recursos.
+
+Exemplo:
+
+- Preferir `/users` em vez de `/criarUsuario`.
+
+O `server.ts` deve importar a interface pública dos módulos, preferencialmente por meio de seus respectivos `index.ts`.
+
+## Registro do Middleware Global de Erros
+
+O Middleware Global de erros deve ser registrado depois das rotas e dos demais middlewares da aplicação.
+
+Exemplo:
+
+```typescript
+app.use("/api", authRouter);
+
+app.use(errorMiddleware);
+```
+
+Não registrar o Middleware Global de erros antes das rotas.
 
 ---
 
@@ -479,8 +587,13 @@ Ao criar novas funcionalidades:
 4. Criar Routes
 5. Criar validações
 6. Atualizar documentação quando necessário
+7. Conectar as dependências no Composition Root do módulo
+8. Exportar o Router pela entrada pública do módulo
+9. Registrar o Router no `server.ts`
 
 Sempre seguir o padrão arquitetural existente.
+
+A ordem representa a construção das camadas e não significa que todas as etapas devam ser implementadas sem considerar as dependências e os padrões já existentes.
 
 ---
 
@@ -505,6 +618,9 @@ Ao implementar novas funcionalidades:
 - evitar duplicação de lógica
 - manter nomenclaturas consistentes
 - seguir os padrões adotados pelo projeto
+- manter a composição de dependências centralizada nos módulos
+- evitar que o `server.ts` conheça detalhes internos dos módulos
+- manter o registro do prefixo global `/api` centralizado na aplicação
 
 Caso uma alteração estrutural significativa seja necessária, explicar o motivo antes de implementá-la.
 
